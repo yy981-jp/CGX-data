@@ -11,6 +11,7 @@ on:
     paths-ignore:
       - 'experiments/**/asm/**'
       - 'experiments/**/mca/**'
+      - 'exports/**'
   workflow_dispatch:
 
 permissions:
@@ -279,6 +280,16 @@ jobs:
           print(f"Validated {checked} non-empty MCA outputs across {len(experiments)} experiments.")
           PY
 
+      - name: Test and export MCA CSV data
+        working-directory: CGX-data
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s benchmarks -p 'test_export_csv.py' -v
+          python3 benchmarks/export_csv.py mca \
+            --experiments-dir experiments \
+            --output-dir ../CGX-data-output/exports
+
       - name: Copy generated assembly and MCA JSON to the pushed branch
         shell: bash
         run: |
@@ -317,7 +328,7 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+yy981-jp@users.noreply.github.com"
-          git add -- experiments
+          git add -- experiments exports
 
           if git diff --cached --quiet; then
             echo "Generated assembly and MCA JSON are unchanged; no commit is necessary."

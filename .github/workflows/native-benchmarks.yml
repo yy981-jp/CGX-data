@@ -57,11 +57,22 @@ jobs:
             --compilers g++ clang++ \
             --output 'benchmark-results/${{ matrix.arch }}.json'
 
+      - name: Test and export CSV data
+        run: |
+          python3 -m unittest discover -s benchmarks -p 'test_export_csv.py' -v
+          python3 benchmarks/export_csv.py native \
+            --input 'benchmark-results/${{ matrix.arch }}.json' \
+            --output-dir benchmark-results/csv
+
       - name: Upload benchmark results
         uses: actions/upload-artifact@v7.0.2
         with:
           name: native-benchmarks-${{ matrix.arch }}
-          path: benchmark-results/${{ matrix.arch }}.json
+          path: |
+            benchmark-results/${{ matrix.arch }}.json
+            benchmark-results/csv/native-summary.csv
+            benchmark-results/csv/native-samples.csv
+            benchmark-results/csv/native-relative.csv
           if-no-files-found: error
           retention-days: 90
 
@@ -87,10 +98,21 @@ jobs:
             --compilers g++ clang++ \
             --output benchmark-results/riscv64.json
 
+      - name: Test and export CSV data
+        run: |
+          python3 -m unittest discover -s benchmarks -p 'test_export_csv.py' -v
+          python3 benchmarks/export_csv.py native \
+            --input benchmark-results/riscv64.json \
+            --output-dir benchmark-results/csv
+
       - name: Upload benchmark results
         uses: actions/upload-artifact@v7.0.2
         with:
           name: native-benchmarks-riscv64
-          path: benchmark-results/riscv64.json
+          path: |
+            benchmark-results/riscv64.json
+            benchmark-results/csv/native-summary.csv
+            benchmark-results/csv/native-samples.csv
+            benchmark-results/csv/native-relative.csv
           if-no-files-found: error
           retention-days: 90
