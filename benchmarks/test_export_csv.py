@@ -121,5 +121,54 @@ class ExportCsvTests(unittest.TestCase):
 			self.assertEqual(float(relative[0]["relative_cycles_percent"]), 100.0)
 
 
+	def test_mca_tc03_uses_exported_variant_name_as_baseline(self):
+		with tempfile.TemporaryDirectory() as temporary:
+			root = Path(temporary)
+			payload = {
+				"TargetInfo": {"CPUName": "skylake"},
+				"SimulationParameters": {
+					"-march": "x86_64",
+					"-mcpu": "skylake",
+					"-mtriple": "x86_64-unknown-linux-gnu",
+				},
+				"CodeRegions": [{
+					"Name": "",
+					"SummaryView": {
+						"Iterations": 10,
+						"TotalCycles": 100,
+						"Instructions": 120,
+						"TotaluOps": 150,
+						"IPC": 1.6,
+						"uOpsPerCycle": 2.0,
+						"BlockRThroughput": 3.0,
+						"DispatchWidth": 6,
+					},
+				}],
+			}
+
+			for name, total_cycles in (
+				("tc03-span-range-for", 100),
+				("tc03-span-index", 80),
+			):
+				experiment = root / "experiments" / name / "mca" / "json"
+				experiment.mkdir(parents=True)
+				case_payload = json.loads(json.dumps(payload))
+				case_payload["CodeRegions"][0]["SummaryView"]["TotalCycles"] = total_cycles
+				input_path = experiment / "gcc-X86_64-O3.json"
+				input_path.write_text(json.dumps(case_payload, indent=2), encoding="utf-8")
+
+			out = root / "exports"
+			row_count, relative_count = export_mca(root / "experiments", out)
+			self.assertEqual(row_count, 2)
+			self.assertEqual(relative_count, 2)
+
+			with (out / "mca-relative.csv").open(encoding="utf-8-sig", newline="") as stream:
+				rows = list(csv.DictReader(stream))
+			by_variant = {row["variant"]: row for row in rows}
+			self.assertEqual(by_variant["range-for"]["baseline_variant"], "range-for")
+			self.assertEqual(float(by_variant["range-for"]["relative_cycles_percent"]), 100.0)
+			self.assertEqual(float(by_variant["index"]["relative_cycles_percent"]), 80.0)
+
+
 if __name__ == "__main__":
 	unittest.main()

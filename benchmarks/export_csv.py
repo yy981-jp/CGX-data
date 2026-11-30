@@ -22,7 +22,7 @@ NATIVE_BASELINES = {
 MCA_BASELINES = {
 	"TC01": "loop",
 	"TC02": "aos",
-	"TC03": "span-range-for",
+	"TC03": "range-for",
 	"TC05": "switch",
 }
 

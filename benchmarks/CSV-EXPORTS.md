@@ -21,7 +21,7 @@ The assembly/MCA regeneration workflow produces:
 - **mca-summary.csv**: one row per experiment, compiler, architecture, optimization level, and code region. It includes the target CPU model, total cycles, iterations, cycles per iteration, instruction/uOp counts, IPC, and dispatch width.
 - **mca-relative.csv**: cycles-per-iteration normalized against the corresponding baseline implementation (100%). It is grouped separately by compiler, architecture, optimization level, and CPU model.
 
-MCA relative-time baselines use the same logical choices as the native export: TC01 loop, TC02 aos, TC03 span-range-for, and TC05 switch. Note that the MCA TC03 variant's experiment name is span-range-for, whereas the native suite label is range-for.
+MCA relative-time baselines use the same logical choices as the native export: TC01 loop, TC02 aos, TC03 range-for, and TC05 switch. The TC03 experiment directory is named `tc03-span-range-for`; the exporter removes the `tc03-span-` prefix for the `variant` column, so its baseline label is `range-for`, matching the native export.
 
 MCA outputs are derived from the committed experiments/*/mca/json/*.json files and are committed under exports/ when the regeneration workflow completes.
 
